@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>I Tried This For You 💖</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#ff4d6d;
+  color:white;
+  text-align:center;
+  font-size:26px;
+  overflow:hidden;
+}
+button{
+  font-size:24px;
+  padding:12px 30px;
+  margin:8px;
+  border-radius:14px;
+  border:none;
+  cursor:pointer;
+}
+.yes{background:#00cc66;color:white;}
+.no{background:#ff4d4d;color:white;}
+.heart{position:fixed;font-size:22px;animation:float 6s linear infinite;}
+@keyframes float{0%{bottom:-20px;opacity:0;}50%{opacity:1;}100%{bottom:100%;opacity:0;}}
+.box{display:inline-block;width:110px;height:110px;background:#ffe0f0;margin:10px;border-radius:18px;line-height:110px;color:#333;font-size:20px;cursor:pointer;}
+.card{display:inline-block;width:70px;height:70px;background:white;color:#ff4d6d;margin:6px;border-radius:10px;line-height:70px;font-size:26px;cursor:pointer;}
+.cinna{position:fixed;font-size:60px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" src="music1.mp3" loop></audio>
+<audio id="popSound" src="pop.mp3"></audio>
+
+<div id="screen"></div>
+
+<script>
+const screen=document.getElementById("screen");
+const bgMusic=document.getElementById("bgMusic");
+const popSound=document.getElementById("popSound");
+
+function pop(){ popSound.currentTime=0; popSound.play(); }
+
+// Floating hearts
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="💖";
+  h.style.left=Math.random()*100+"%";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},1000);
+
+// START
+screen.innerHTML=`
+<h1>Hi Bebo 💙</h1>
+<h2>I tried this for you</h2>
+<button class="yes" onclick="startSurprise()">START</button>
+`;
+
+function startSurprise(){
+  pop(); bgMusic.play();
+  screen.innerHTML=`
+  <h1>Bebo 💖</h1>
+  <h2>I want to ask you some cute questions first...</h2>
+  <button class="yes" onclick="q1()">I'm Ready</button>`;
+}
+
+// QUESTIONS
+function q1(){pop(); screen.innerHTML=`<h1>Do you love me? 💖</h1><button class="yes" onclick="q2()">YES</button>`;}
+function q2(){pop(); screen.innerHTML=`<h1>You know I love you so much right? 🥺</h1><button class="yes" onclick="q3()">YES</button>`;}
+function q3(){pop(); screen.innerHTML=`<h1>Are you happy with me? 😊</h1><button class="yes" onclick="tapGame()">YES</button>`;}
+
+// GAME 1 TAP
+let taps=0;
+function tapGame(){
+  taps=0;
+  screen.innerHTML=`
+  <h1>Game 1 🎯</h1>
+  <h2>Tap the heart 5 times!</h2>
+  <button class="yes" onclick="tap()">💖 TAP</button>
+  <h2 id="tc">0 / 5</h2>`;
+}
+function tap(){
+  pop(); taps++;
+  document.getElementById("tc").innerText=taps+" / 5";
+  if(taps>=5){memoryGame();}
+}
+
+// GAME 2 MEMORY
+let memIcons=["💖","💖","😍","😍","💙","💙","💛","💛"];
+let first=null, matched=0;
+function memoryGame(){
+  first=null; matched=0;
+  let html="<h1>Game 2 🧠 Memory</h1>";
+  shuffle(memIcons).forEach(i=>{
+    html+=`<div class="card" onclick="flip(this,'${i}')">❓</div>`;
+  });
+  screen.innerHTML=html;
+}
+function shuffle(a){return a.sort(()=>Math.random()-0.5);}
+function flip(el,icon){
+  pop();
+  if(el.innerHTML!=="❓")return;
+  el.innerHTML=icon;
+  if(!first){ first={el,icon}; }
+  else{
+    if(first.icon===icon){
+      matched++; first=null;
+      if(matched>=4){numberGame();}
+    }else{
+      setTimeout(()=>{
+        el.innerHTML="❓"; first.el.innerHTML="❓"; first=null;
+      },700);
+    }
+  }
+}
+
+// GAME 3 NUMBER
+function numberGame(){
+  screen.innerHTML=`
+  <h1>Game 3 🔢</h1>
+  <h2>Guess my favourite number</h2>
+  <button class="yes" onclick="checkNum(10)">10</button>
+  <button class="yes" onclick="checkNum(4)">4</button>
+  <button class="yes" onclick="checkNum(7)">7</button>
+  <button class="yes" onclick="checkNum(2)">2</button>`;
+}
+function checkNum(n){
+  pop();
+  if(n===10){colorGame();}
+  else{alert("Try again 😜");}
+}
+
+// GAME 4 COLOR
+function colorGame(){
+  screen.innerHTML=`
+  <h1>Game 4 🎨</h1>
+  <h2>Guess my favourite color</h2>
+  <button class="yes" onclick="checkColor('Black')">Black</button>
+  <button class="yes" onclick="checkColor('Green')">Green</button>
+  <button class="yes" onclick="checkColor('Yellow')">Yellow</button>
+  <button class="yes" onclick="checkColor('Purple')">Purple</button>`;
+}
+function checkColor(c){
+  pop();
+  if(c==="Black"){footballGame();}
+  else{alert("Nope 😜");}
+}
+
+// GAME 5 FOOTBALL
+function footballGame(){
+  screen.innerHTML=`
+  <h1>Game 5 ⚽</h1>
+  <h2>ME _ _ I</h2>
+  <button class="yes" onclick="footballNext()">Messi</button>
+  <button class="yes" onclick="wrong()">Ronaldo</button>`;
+}
+function footballNext(){
+  pop();
+  screen.innerHTML=`
+  <h1>R O _ A _ D O</h1>
+  <button class="yes" onclick="footballNext2()">Ronaldo</button>
+  <button class="yes" onclick="wrong()">Neymar</button>`;
+}
+function footballNext2(){
+  pop();
+  screen.innerHTML=`
+  <h1>N E _ M A R</h1>
+  <button class="yes" onclick="cinnaGame()">Neymar</button>
+  <button class="yes" onclick="wrong()">Pedri</button>`;
+}
+function wrong(){ pop(); alert("Try again 😜"); }
+
+// GAME 6 CINNA CATCH
+let catches=0, cinna;
+function cinnaGame(){
+  catches=0;
+  screen.innerHTML="<h1>Game 6 🐶 Catch Cinnamoroll</h1><h2>Catch 5 times!</h2>";
+  spawnCinna();
+}
+function spawnCinna(){
+  if(cinna)cinna.remove();
+  cinna=document.createElement("div");
+  cinna.className="cinna";
+  cinna.innerHTML="🐶";
+  cinna.style.left=Math.random()*80+"%";
+  cinna.style.top=Math.random()*60+"%";
+  cinna.onclick=()=>{
+    pop(); catches++;
+    if(catches>=5){luckyIntro();}
+    else{spawnCinna();}
+  };
+  document.body.appendChild(cinna);
+}
+
+// LUCKY BOX
+let tries=0;
+function luckyIntro(){
+  if(cinna)cinna.remove();
+  tries=0;
+  renderBoxes();
+}
+function renderBoxes(){
+  screen.innerHTML="<h1>🎁 Choose a Lucky Box 🎁</h1>";
+  for(let i=0;i<6;i++){
+    const b=document.createElement("div");
+    b.className="box";
+    b.innerText="BOX";
+    b.onclick=openBox;
+    screen.appendChild(b);
+  }
+}
+function openBox(){
+  pop(); tries++;
+  if(tries<3){
+    screen.innerHTML="<h1>😢 Oops! Try Again!</h1>";
+    setTimeout(renderBoxes,1200);
+  }else{
+    screen.innerHTML=`
+    <h1>🎉 YOU WON 🎉</h1>
+    <h1>🍫 CHOCOLATE 🍫</h1>
+    <button class="yes" onclick="loveMessage()">Continue</button>`;
+  }
+}
+
+// LOVE + COUNTDOWN
+function loveMessage(){
+  pop();
+  screen.innerHTML=`
+  <h1>Bebo 💖</h1>
+  <h2>No matter what, I really love you so much...</h2>
+  <h2>You are my happiness 🌸</h2>
+  <button class="yes" onclick="countdown(5)">Continue</button>`;
+}
+function countdown(sec){
+  let c=sec;
+  screen.innerHTML=`<h1>Countdown: ${c}</h1>`;
+  const t=setInterval(()=>{
+    c--;
+    screen.innerHTML=`<h1>Countdown: ${c}</h1>`;
+    if(c<=0){
+      clearInterval(t);
+      showVideos();
+    }
+  },1000);
+}
+
+// VIDEOS
+function showVideos(){
+  screen.innerHTML=`
+  <h1>💖 Bebo... Will you be my Valentine? 💖</h1>
+  <iframe width="360" height="640" src="https://www.youtube.com/embed/AULhrzzyCR0" allowfullscreen></iframe>
+  <br><br>
+  <iframe width="360" height="640" src="https://www.youtube.com/embed/2QjtGy_u9gU" allowfullscreen></iframe>
+  <h1>💙 Forever Yours 💙</h1>`;
+}
+</script>
+</body>
+</html>
